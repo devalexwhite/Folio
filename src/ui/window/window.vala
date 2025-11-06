@@ -91,7 +91,7 @@ public class Folio.Window : Adw.ApplicationWindow {
 
 		{ "toggle-sidebar", toggle_sidebar_visibility_action },
 		{ "search-notes", toggle_search },
-		{ "save-note", save_current_note },
+		{ "save-note", save_current_node_w_rename },
 		{ "toggle-fullscreen", toggle_fullscreen },
 		{ "zoom-in", zoom_in },
 		{ "zoom-out", zoom_out },
@@ -370,9 +370,54 @@ public class Folio.Window : Adw.ApplicationWindow {
 		notes_search_entry.text = query;
 	}
 
-	public void save_current_note () {
-		message ("saving");
-		window_model.save_note (this);
+	public uint get_title_level (uint line) {
+		Gtk.TextIter start;
+		Gtk.TextIter end;
+		window_model.current_buffer.get_iter_at_line (out start, (int) line);
+		end = start.copy ();
+		end.forward_to_line_end ();
+		var str = start.get_text (end);
+		var i = 0;
+		while (i < 6 && i < str.length) {
+			if (str[i] != '#') break;
+			i++;
+		}
+		if (str[i] != ' ') return 0;
+		return i;
+	}
+
+	public string? get_note_title() {
+		if (get_title_level(0) == 1) {
+			message("HIERE");
+			Gtk.TextIter selection_start, selection_end, cur;
+			window_model.current_buffer.get_iter_at_line(out cur, 0);
+
+			selection_start = cur;
+			selection_end = cur;
+
+			selection_end.forward_to_line_end();
+
+			string first_line = window_model.current_buffer.get_slice(selection_start, selection_end, false);	
+
+			return first_line.replace("# ", "");
+		}
+		return null;
+	}
+
+	public void save_current_node_w_rename() {
+		save_current_note(false);
+	}
+
+	public void save_current_note (bool skip_rename = false) {
+		if (window_model.note.name == "Note" && !skip_rename) {
+			string? header_title = get_note_title();
+
+			if (header_title != null) {
+				try_rename_note(window_model.note, header_title + ".md");
+			}
+		} else {
+			window_model.save_note (this);
+		}
 	}
 
 	public void navigate_to_notes () {
@@ -667,7 +712,7 @@ public class Folio.Window : Adw.ApplicationWindow {
 			// the current note before rename, then update the note title and note display,
 			// otherwise just update the note on disk.
 			if (window_model.note == note) {
-				save_current_note();
+				save_current_note(true);					
 				window_model.change_note (note, name, extension, true);
 				note_title.label = (note.is_markdown) ? note.name : note.file_name;
 			} else {

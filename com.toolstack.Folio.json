@@ -23,30 +23,40 @@
         "*.la",
         "*.a"
     ],
-    "modules": [
+    "modules" : [
         {
             "name" : "blueprint-compiler",
             "buildsystem" : "meson",
-            "cleanup": [
+            "cleanup" : [
                 "*"
             ],
-             "sources" : [{
-                "type" : "git",
-                "url" : "https://gitlab.gnome.org/jwestman/blueprint-compiler.git",
-                "tag" : "v0.16.0",
-                "commit" : "04ef0944db56ab01307a29aaa7303df6067cb3c0"
-            }]
+            "sources" : [
+                {
+                    "type" : "git",
+                    "url" : "https://gitlab.gnome.org/jwestman/blueprint-compiler.git",
+                    "tag" : "v0.16.0",
+                    "commit" : "04ef0944db56ab01307a29aaa7303df6067cb3c0"
+                }
+            ]
         },
         {
             "name" : "Folio",
             "builddir" : true,
             "buildsystem" : "meson",
-            "sources" : [{
-                "type" : "git",
-                "url" : "https://github.com/toolstack/Folio",
-                "tag" : "25.02",
-                "commit" : "446a3968d8c16c920df02959390c007571c79999"
-            }]
+            "sources" : [
+                {
+                    "type" : "git",
+                    "url" : "https://github.com/toolstack/Folio",
+                    "tag" : "25.02",
+                    "commit" : "446a3968d8c16c920df02959390c007571c79999"
+                }
+            ],
+            "config-opts" : [
+                "--libdir=lib"
+            ]
         }
-    ]
+    ],
+    "build-options" : {
+        "env" : {        }
+    }
 }
